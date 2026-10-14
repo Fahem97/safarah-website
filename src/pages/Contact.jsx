@@ -1,296 +1,401 @@
 import { useState } from "react";
-import { FaWhatsapp } from "react-icons/fa";
-import { MdPhone, MdEmail, MdLocationOn, MdSend } from "react-icons/md";
+import { db } from "../firebase/config";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { FaWhatsapp, FaPhone, FaEnvelope, FaMapMarkerAlt } from "react-icons/fa";
+import { MdSend, MdCheckCircle } from "react-icons/md";
 import { BRAND } from "../constants/brand";
 
+const WHATSAPP_NUMBER = "966551810976";
+const CONTACT_EMAIL = "safarahluxury@gmail.com";
+const FONT = "'Tajawal', sans-serif";
+
 const CONTACT_INFO = [
-  { Icon: FaWhatsapp, label: "واتساب", value: "9966551810976", href: "https://wa.me/966551810976" },
-  { Icon: MdPhone, label: "هاتف", value: "966551810976", href: "tel:966551810976" },
-  { Icon: MdEmail, label: "بريد إلكتروني", value: "info@safarah.com", href: "mailto:info@safarah.com" },
-  { Icon: MdLocationOn, label: "العنوان", value: "الدمام المملكة العربية السعودية", href: null },
+  { Icon: FaWhatsapp, label: "واتساب", value: "+966 551 810 976", href: `https://wa.me/${WHATSAPP_NUMBER}`, color: "#25D366", external: true },
+  { Icon: FaPhone, label: "هاتف", value: "+966 551 810 976", href: `tel:+${WHATSAPP_NUMBER}`, color: BRAND.teal },
+  { Icon: FaEnvelope, label: "بريد إلكتروني", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}`, color: BRAND.gold },
+  { Icon: FaMapMarkerAlt, label: "العنوان", value: "الدمام، المملكة العربية السعودية", href: null, color: "#EF4444" },
 ];
 
+const FIELDS = [
+  { key: "name", placeholder: "الاسم الكامل", type: "text", autoComplete: "name", maxLength: 80 },
+  { key: "phone", placeholder: "رقم الجوال", type: "tel", autoComplete: "tel", maxLength: 20 },
+  { key: "destination", placeholder: "الوجهة المطلوبة (مثال: تايلاند)", type: "text", autoComplete: "off", maxLength: 80 },
+];
+
+const EMPTY_FORM = { name: "", phone: "", destination: "", message: "" };
+const MAX_MESSAGE = 900;
+
+function toEnglishDigits(str) {
+  return str.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+}
+
+function normalizePhone(raw) {
+  let p = toEnglishDigits(raw).replace(/[\s\-()]/g, "");
+  if (p.startsWith("00")) p = "+" + p.slice(2);
+  if (/^05\d{8}$/.test(p)) return "+966" + p.slice(1);
+  if (/^5\d{8}$/.test(p)) return "+966" + p;
+  if (/^966\d{9}$/.test(p)) return "+" + p;
+  return p;
+}
+
+const isValidPhone = (p) => /^\+?\d{9,15}$/.test(p);
+
+const lift = (e) => {
+  e.currentTarget.style.transform = "translateY(-3px)";
+  e.currentTarget.style.boxShadow = "0 10px 24px rgba(0,0,0,0.09)";
+};
+const drop = (e) => {
+  e.currentTarget.style.transform = "translateY(0)";
+  e.currentTarget.style.boxShadow = "0 4px 16px rgba(0,0,0,0.05)";
+};
+
+function InfoCard({ Icon, label, value, href, color, external }) {
+  const content = (
+    <>
+      <div
+        style={{
+          width: 48,
+          height: 48,
+          borderRadius: 14,
+          background: `${color}18`,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+        }}
+      >
+        <Icon size={20} color={color} />
+      </div>
+      <div style={{ minWidth: 0 }}>
+        <div style={{ fontSize: 12, color: BRAND.muted, fontFamily: FONT, marginBottom: 3 }}>{label}</div>
+        <div style={{ fontSize: 15, fontWeight: 700, color: BRAND.dark, fontFamily: FONT, wordBreak: "break-word" }}>
+          {value}
+        </div>
+      </div>
+    </>
+  );
+
+  const cardStyle = {
+    background: BRAND.white,
+    borderRadius: 16,
+    padding: "20px 24px",
+    boxShadow: "0 4px 16px rgba(0,0,0,0.05)",
+    display: "flex",
+    alignItems: "center",
+    gap: 16,
+    textDecoration: "none",
+    transition: "transform 0.2s, box-shadow 0.2s",
+  };
+
+  if (!href) return <div style={cardStyle}>{content}</div>;
+
+  return (
+    <a
+      href={href}
+      style={{ ...cardStyle, cursor: "pointer" }}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      onMouseEnter={lift}
+      onMouseLeave={drop}
+    >
+      {content}
+    </a>
+  );
+}
+
 export default function Contact() {
-  const [form, setForm] = useState({ name: "", phone: "", destination: "", message: "" });
+  const [formData, setFormData] = useState(EMPTY_FORM);
+  const [trap, setTrap] = useState("");
+  const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  const [focused, setFocused] = useState(null);
 
-  function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  }
+  const setField = (key) => (e) => {
+    const { value } = e.target;
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
 
-  function handleSubmit(e) {
+  const baseInput = (key) => ({
+    width: "100%",
+    padding: "14px 16px",
+    borderRadius: 12,
+    border: `1.5px solid ${focused === key ? BRAND.teal : "#E5E7EB"}`,
+    fontSize: 15,
+    fontFamily: FONT,
+    outline: "none",
+    boxSizing: "border-box",
+    transition: "border-color 0.2s",
+    background: focused === key ? `${BRAND.teal}06` : "#fff",
+    textAlign: "right",
+  });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: connect to backend or WhatsApp API
-    setSent(true);
-  }
+    if (loading) return;
+
+    if (trap) {
+      setSent(true);
+      return;
+    }
+
+    const name = formData.name.trim();
+    const destination = formData.destination.trim();
+    const message = formData.message.trim();
+    const phone = normalizePhone(formData.phone);
+
+    if (!name || !destination || !message) {
+      setError("فضلاً عبّئ جميع الحقول.");
+      return;
+    }
+    if (!isValidPhone(phone)) {
+      setError("رقم الجوال غير صحيح، تأكد منه وحاول مرة ثانية.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      await addDoc(collection(db, "messages"), {
+        name,
+        phone,
+        destination,
+        message,
+        status: "جديد",
+        createdAt: serverTimestamp(),
+      });
+      setSent(true);
+      setFormData(EMPTY_FORM);
+    } catch (err) {
+      console.error("send message failed:", err);
+      setError("حدث خطأ أثناء الإرسال، حاول مجدداً أو تواصل معنا عبر واتساب.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div
       style={{
+        paddingTop: 110,
+        paddingBottom: 80,
+        backgroundColor: BRAND.offWhite,
         minHeight: "100vh",
-        background: BRAND.offWhite,
-        paddingTop: 100,
         direction: "rtl",
+        overflowX: "hidden", // منع التمرير الأفقي نهائياً
       }}
     >
-      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 2rem 80px" }}>
-        {/* Header */}
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 1.25rem" }}>
+        {/* العنوان */}
         <div style={{ textAlign: "center", marginBottom: 56 }}>
           <h1
             style={{
               fontFamily: "'Playfair Display', serif",
               color: BRAND.dark,
-              fontSize: "clamp(2rem, 4vw, 3rem)",
+              fontSize: "clamp(2rem, 4vw, 2.8rem)",
               margin: "0 0 12px",
             }}
           >
             تواصل معنا
           </h1>
-          <p
-            style={{
-              color: BRAND.muted,
-              fontFamily: "'Tajawal', sans-serif",
-              fontSize: 16,
-            }}
-          >
-            فريقنا جاهز لمساعدتك في تصميم رحلة أحلامك
+          <p style={{ color: BRAND.muted, fontFamily: FONT, fontSize: 16, maxWidth: 440, margin: "0 auto" }}>
+            فريقنا جاهز لمساعدتك في تصميم رحلة أحلامك — تواصل معنا الآن
           </p>
         </div>
 
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "1fr 1.5fr",
-            gap: 40,
+            gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
+            gap: 32,
             alignItems: "start",
           }}
         >
-          {/* Contact Info */}
-          <div>
-            {CONTACT_INFO.map(({ Icon, label, value, href }) => (
-              <div
-                key={label}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 16,
-                  padding: "16px 20px",
-                  background: BRAND.white,
-                  borderRadius: 12,
-                  marginBottom: 12,
-                  boxShadow: "0 2px 8px rgba(0,0,0,0.06)",
-                }}
-              >
-                <div
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: "50%",
-                    background: BRAND.tealLight,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <Icon size={20} color={BRAND.teal} />
-                </div>
-                <div>
-                  <div
-                    style={{
-                      color: BRAND.muted,
-                      fontSize: 12,
-                      fontFamily: "'Tajawal', sans-serif",
-                      marginBottom: 2,
-                    }}
-                  >
-                    {label}
-                  </div>
-                  {href ? (
-                    <a
-                      href={href}
-                      style={{
-                        color: BRAND.dark,
-                        fontFamily: "'Tajawal', sans-serif",
-                        fontSize: 14,
-                        fontWeight: 600,
-                        textDecoration: "none",
-                      }}
-                    >
-                      {value}
-                    </a>
-                  ) : (
-                    <span
-                      style={{
-                        color: BRAND.dark,
-                        fontFamily: "'Tajawal', sans-serif",
-                        fontSize: 14,
-                        fontWeight: 600,
-                      }}
-                    >
-                      {value}
-                    </span>
-                  )}
+          {/* معلومات التواصل */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {CONTACT_INFO.map((item) => (
+              <InfoCard key={item.label} {...item} />
+            ))}
+
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                background: `linear-gradient(135deg, ${BRAND.teal}, ${BRAND.tealDark})`,
+                borderRadius: 16,
+                padding: "20px 24px",
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                textDecoration: "none",
+                transition: "transform 0.2s",
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-3px)")}
+              onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
+            >
+              <FaWhatsapp size={28} color="#fff" />
+              <div>
+                <div style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, fontFamily: FONT }}>تواصل فوري</div>
+                <div style={{ color: "#fff", fontSize: 15, fontWeight: 700, fontFamily: FONT }}>
+                  ابدأ محادثة على واتساب
                 </div>
               </div>
-            ))}
+            </a>
           </div>
 
-          {/* Contact Form */}
+          {/* النموذج */}
           <div
             style={{
               background: BRAND.white,
-              borderRadius: 16,
-              padding: "32px",
-              boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
+              borderRadius: 20,
+              padding: "clamp(24px, 5vw, 36px)",
+              boxShadow: "0 8px 32px rgba(0,0,0,0.07)",
             }}
           >
             {sent ? (
-              <div style={{ textAlign: "center", padding: "40px 0" }}>
-                <div style={{ fontSize: 48, marginBottom: 16 , color: BRAND.teal }}>✅</div>
-                <h3
+              <div style={{ textAlign: "center", padding: "48px 0" }} role="status">
+                <div
                   style={{
-                    fontFamily: "'Tajawal', sans-serif",
-                    color: BRAND.dark,
-                    fontSize: 20,
-                    fontWeight: 700,
-                    margin: "0 0 8px",
-                  }}
-                >
-                  تم إرسال طلبك!
-                </h3>
-                <p
-                  style={{
-                    color: BRAND.muted,
-                    fontFamily: "'Tajawal', sans-serif",
-                    fontSize: 15,
-                  }}
-                >
-                  سيتواصل معك فريقنا خلال 24 ساعة
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit}>
-                <h3
-                  style={{
-                    fontFamily: "'Tajawal', sans-serif",
-                    color: BRAND.dark,
-                    fontSize: 18,
-                    fontWeight: 700,
-                    margin: "0 0 24px",
-                  }}
-                >
-                  أرسل استفساراتك
-                </h3>
-
-                {[
-                  { name: "name", label: "الاسم الكامل", type: "text", placeholder: "محمد العمري" },
-                  { name: "phone", label: "رقم الجوال", type: "tel", placeholder: "05XXXXXXXX" },
-                  { name: "destination", label: "الوجهة المطلوبة", type: "text", placeholder: "مثال: تايلاند" },
-                ].map((field) => (
-                  <div key={field.name} style={{ marginBottom: 16 }}>
-                    <label
-                      style={{
-                        display: "block",
-                        fontFamily: "'Tajawal', sans-serif",
-                        fontSize: 14,
-                        color: BRAND.dark,
-                        fontWeight: 600,
-                        marginBottom: 6,
-                      }}
-                    >
-                      {field.label}
-                    </label>
-                    <input
-                      type={field.type}
-                      name={field.name}
-                      placeholder={field.placeholder}
-                      value={form[field.name]}
-                      onChange={handleChange}
-                      required
-                      style={{
-                        width: "100%",
-                        padding: "10px 14px",
-                        borderRadius: 8,
-                        border: "1.5px solid #E5E7EB",
-                        fontFamily: "'Tajawal', sans-serif",
-                        fontSize: 14,
-                        outline: "none",
-                        boxSizing: "border-box",
-                        transition: "border-color 0.2s",
-                      }}
-                      onFocus={(e) => (e.target.style.borderColor = BRAND.teal)}
-                      onBlur={(e) => (e.target.style.borderColor = "#E5E7EB")}
-                    />
-                  </div>
-                ))}
-
-                <div style={{ marginBottom: 24 }}>
-                  <label
-                    style={{
-                      display: "block",
-                      fontFamily: "'Tajawal', sans-serif",
-                      fontSize: 14,
-                      color: BRAND.dark,
-                      fontWeight: 600,
-                      marginBottom: 6,
-                    }}
-                  >
-                    رسالتك
-                  </label>
-                  <textarea
-                    name="message"
-                    placeholder="اكتب تفاصيل رحلتك..."
-                    value={form.message}
-                    onChange={handleChange}
-                    rows={4}
-                    style={{
-                      width: "100%",
-                      padding: "10px 14px",
-                      borderRadius: 8,
-                      border: "1.5px solid #E5E7EB",
-                      fontFamily: "'Tajawal', sans-serif",
-                      fontSize: 14,
-                      outline: "none",
-                      resize: "vertical",
-                      boxSizing: "border-box",
-                      transition: "border-color 0.2s",
-                    }}
-                    onFocus={(e) => (e.target.style.borderColor = BRAND.teal)}
-                    onBlur={(e) => (e.target.style.borderColor = "#E5E7EB")}
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  style={{
-                    width: "100%",
-                    background: BRAND.teal,
-                    color: BRAND.white,
-                    padding: "13px",
-                    borderRadius: 10,
-                    border: "none",
-                    fontFamily: "'Tajawal', sans-serif",
-                    fontSize: 16,
-                    fontWeight: 700,
-                    cursor: "pointer",
+                    width: 72,
+                    height: 72,
+                    borderRadius: "50%",
+                    background: `${BRAND.teal}18`,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    gap: 8,
-                    transition: "background 0.2s",
+                    margin: "0 auto 20px",
                   }}
-                  onMouseEnter={(e) =>
-                    (e.currentTarget.style.background = BRAND.tealDark)
-                  }
-                  onMouseLeave={(e) =>
-                    (e.currentTarget.style.background = BRAND.teal)
-                  }
                 >
-                  <MdSend size={18} />
-                  إرسال الطلب
+                  <MdCheckCircle size={40} color={BRAND.teal} />
+                </div>
+                <h3 style={{ fontFamily: FONT, color: BRAND.dark, fontSize: 20, fontWeight: 700, margin: "0 0 10px" }}>
+                  وصلنا طلبك، شكراً لك!
+                </h3>
+                <p style={{ color: BRAND.muted, fontFamily: FONT, fontSize: 15, margin: "0 0 28px" }}>
+                  راح يتواصل معك فريقنا خلال 24 ساعة
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSent(false)}
+                  style={{
+                    background: BRAND.teal,
+                    color: "#fff",
+                    border: "none",
+                    padding: "12px 32px",
+                    borderRadius: 12,
+                    fontFamily: FONT,
+                    fontSize: 15,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  إرسال استفسار آخر
                 </button>
-              </form>
+              </div>
+            ) : (
+              <>
+                <h2
+                  style={{
+                    fontFamily: "'Playfair Display', serif",
+                    color: BRAND.dark,
+                    fontSize: 22,
+                    margin: "0 0 28px",
+                  }}
+                >
+                  أرسل استفساراتك
+                </h2>
+
+                <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                  {FIELDS.map((field) => {
+                    const isPhone = field.type === "tel";
+                    return (
+                      <input
+                        key={field.key}
+                        type={field.type}
+                        inputMode={isPhone ? "tel" : undefined}
+                        autoComplete={field.autoComplete}
+                        maxLength={field.maxLength}
+                        placeholder={field.placeholder}
+                        aria-label={field.placeholder}
+                        required
+                        value={formData[field.key]}
+                        onChange={setField(field.key)}
+                        onFocus={() => setFocused(field.key)}
+                        onBlur={() => setFocused(null)}
+                        style={{
+                          ...baseInput(field.key),
+                          direction: isPhone && formData.phone ? "ltr" : "rtl",
+                        }}
+                      />
+                    );
+                  })}
+
+                  <textarea
+                    placeholder="اكتب تفاصيل رحلتك..."
+                    aria-label="تفاصيل الرحلة"
+                    required
+                    rows={4}
+                    maxLength={MAX_MESSAGE}
+                    value={formData.message}
+                    onChange={setField("message")}
+                    onFocus={() => setFocused("message")}
+                    onBlur={() => setFocused(null)}
+                    style={{ ...baseInput("message"), resize: "none" }}
+                  />
+
+                  {/* فخ للبوتات بطريقة آمنة لا تسبب سحب أفقي */}
+                  <div style={{ opacity: 0, position: "absolute", top: 0, left: 0, height: 0, width: 0, zIndex: -1, overflow: "hidden" }} aria-hidden="true">
+                    <label htmlFor="website-trap">Website</label>
+                    <input
+                      id="website-trap"
+                      type="text"
+                      name="website"
+                      value={trap}
+                      onChange={(e) => setTrap(e.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
+                    />
+                  </div>
+
+                  {error && (
+                    <p role="alert" style={{ color: "#EF4444", fontFamily: FONT, fontSize: 14, margin: 0 }}>
+                      {error}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    style={{
+                      width: "100%",
+                      padding: "15px",
+                      background: loading ? BRAND.muted : BRAND.teal,
+                      color: "#fff",
+                      border: "none",
+                      borderRadius: 12,
+                      fontSize: 16,
+                      fontWeight: 700,
+                      fontFamily: FONT,
+                      cursor: loading ? "not-allowed" : "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 8,
+                      transition: "background 0.2s",
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!loading) e.currentTarget.style.background = BRAND.tealDark;
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!loading) e.currentTarget.style.background = BRAND.teal;
+                    }}
+                  >
+                    <MdSend size={18} />
+                    {loading ? "جاري الإرسال..." : "إرسال الطلب"}
+                  </button>
+                </form>
+              </>
             )}
           </div>
         </div>

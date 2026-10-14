@@ -1,30 +1,28 @@
 import { useState, useEffect } from "react";
-import { NavLink } from "react-router-dom"; 
-import { FaWhatsapp, FaBars, FaTimes } from "react-icons/fa"; 
+import { NavLink } from "react-router-dom";
+import { FaWhatsapp, FaBars, FaTimes } from "react-icons/fa";
 import Logo from "./Logo";
 import { BRAND } from "../constants/brand";
 
 const NAV_LINKS = [
   { label: "الرئيسية", href: "/" },
-  { label: "الوجهات", href: "/destinations" }, 
+  { label: "الوجهات", href: "/destinations" },
   { label: "من نحن", href: "/about" },
-  { label: "التأشيرات", href: "/visa-offers" }, 
+  { label: "التأشيرات", href: "/visas" },
   { label: "تواصل معنا", href: "/contact" },
 ];
 
 export default function Navbar() {
   const [hovered, setHovered] = useState(null);
-  const [isOpen, setIsOpen] = useState(false); 
+  const [isOpen, setIsOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth <= 768);
-      if (window.innerWidth > 768) {
-        setIsOpen(false);
-      }
+      if (window.innerWidth > 768) setIsOpen(false);
     };
-    handleResize(); 
+    handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
@@ -38,9 +36,9 @@ export default function Navbar() {
           left: 0,
           right: 0,
           zIndex: 100,
-          background: BRAND.dark, 
+          background: BRAND.dark,
           padding: isMobile ? "0 1rem" : "0 2rem",
-          borderBottom: `1px solid rgba(26, 175, 190, 0.1)`,
+          borderBottom: "1px solid rgba(245, 169, 74, 0.15)",
           boxShadow: "0 4px 20px rgba(0, 0, 0, 0.2)",
         }}
       >
@@ -51,31 +49,12 @@ export default function Navbar() {
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            height: 70,
+            height: 90,
             position: "relative",
           }}
         >
-          <NavLink
-            to="/"
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              textDecoration: "none",
-            }}
-          >
-            <Logo size={isMobile ? 28 : 36} />
-            <span
-              style={{
-                fontFamily: "'Playfair Display', serif",
-                color: BRAND.white,
-                fontSize: isMobile ? 16 : 20,
-                fontWeight: 700,
-                letterSpacing: 1,
-              }}
-            >
-              SAFARAH
-            </span>
+          <NavLink to="/" style={{ display: "flex", alignItems: "center", textDecoration: "none" }}>
+            <Logo size={isMobile ? 60 : 100} />
           </NavLink>
 
           {!isMobile && (
@@ -85,16 +64,16 @@ export default function Navbar() {
                   <NavLink
                     key={link.label}
                     to={link.href}
-                    end={link.href === "/"} 
+                    end={link.href === "/"}
                     style={({ isActive }) => ({
-                      color: isActive || hovered === link.label ? BRAND.gold : BRAND.white,
+                      color: isActive || hovered === link.label ? BRAND.teal : BRAND.white,
                       fontSize: 14,
                       fontFamily: "'Tajawal', sans-serif",
                       textDecoration: "none",
                       transition: "all 0.25s ease",
                       fontWeight: isActive ? "700" : "400",
                       paddingBottom: "4px",
-                      borderBottom: isActive ? `2px solid ${BRAND.gold}` : "2px solid transparent",
+                      borderBottom: isActive ? `2px solid ${BRAND.teal}` : "2px solid transparent",
                     })}
                     onMouseEnter={() => setHovered(link.label)}
                     onMouseLeave={() => setHovered(null)}
@@ -105,14 +84,14 @@ export default function Navbar() {
               </div>
 
               <a
-                href="https://wa.me/966500000000"
+                href="https://wa.me/966551810976"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
                   display: "flex",
                   alignItems: "center",
                   gap: 6,
-                  background: BRAND.gold,
+                  background: BRAND.teal,
                   color: BRAND.white,
                   padding: "8px 20px",
                   borderRadius: 24,
@@ -122,8 +101,8 @@ export default function Navbar() {
                   fontWeight: 700,
                   transition: "background 0.2s ease",
                 }}
-                onMouseEnter={(e) => (e.currentTarget.style.background = BRAND.goldDark || "#b38f00")} 
-                onMouseLeave={(e) => (e.currentTarget.style.background = BRAND.gold)}
+                onMouseEnter={(e) => (e.currentTarget.style.background = BRAND.tealDark)}
+                onMouseLeave={(e) => (e.currentTarget.style.background = BRAND.teal)}
               >
                 <FaWhatsapp size={16} />
                 احجز الآن
@@ -144,7 +123,7 @@ export default function Navbar() {
                 alignItems: "center",
                 padding: 0,
                 marginLeft: 0,
-                marginRight: "auto", 
+                marginRight: "auto",
               }}
             >
               <FaBars />
@@ -155,7 +134,7 @@ export default function Navbar() {
 
       {isMobile && (
         <>
-          <div 
+          <div
             onClick={() => setIsOpen(false)}
             style={{
               position: "fixed",
@@ -173,12 +152,12 @@ export default function Navbar() {
             style={{
               position: "fixed",
               top: 0,
-              left: 0, 
+              left: 0,
               bottom: 0,
-              width: "280px", 
+              width: "280px",
               background: BRAND.dark,
               zIndex: 101,
-              transform: isOpen ? "translateX(0)" : "translateX(-100%)", 
+              transform: isOpen ? "translateX(0)" : "translateX(-100%)",
               transition: "transform 0.3s ease-in-out",
               display: "flex",
               flexDirection: "column",
@@ -186,23 +165,22 @@ export default function Navbar() {
               boxShadow: isOpen ? "4px 0 20px rgba(0,0,0,0.3)" : "none",
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 40, borderBottom: "1px solid rgba(255,255,255,0.05)", paddingBottom: 15 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <Logo size={28} />
-                <span style={{ fontFamily: "'Playfair Display', serif", color: BRAND.white, fontSize: 16, fontWeight: 700, letterSpacing: 1 }}>
-                  SAFARAH
-                </span>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 40,
+                borderBottom: "1px solid rgba(255,255,255,0.05)",
+                paddingBottom: 15,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center" }}>
+                <Logo size={56} />
               </div>
               <button
                 onClick={() => setIsOpen(false)}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: BRAND.white,
-                  fontSize: 22,
-                  cursor: "pointer",
-                  padding: 0,
-                }}
+                style={{ background: "transparent", border: "none", color: BRAND.white, fontSize: 22, cursor: "pointer", padding: 0 }}
               >
                 <FaTimes />
               </button>
@@ -213,22 +191,20 @@ export default function Navbar() {
                 <NavLink
                   key={link.label}
                   to={link.href}
-                  end={link.href === "/"} 
-                  onClick={() => setIsOpen(false)} 
+                  end={link.href === "/"}
+                  onClick={() => setIsOpen(false)}
                   style={({ isActive }) => ({
-                    color: isActive || hovered === link.label ? BRAND.gold : BRAND.white,
-                    fontSize: 16, 
+                    color: isActive ? BRAND.teal : BRAND.white,
+                    fontSize: 16,
                     fontFamily: "'Tajawal', sans-serif",
                     textDecoration: "none",
                     fontWeight: isActive ? "700" : "400",
                     paddingBottom: "6px",
-                    borderBottom: isActive ? `2px solid ${BRAND.gold}` : "2px solid transparent",
+                    borderBottom: isActive ? `2px solid ${BRAND.teal}` : "2px solid transparent",
                     display: "inline-block",
                     textAlign: "left",
-                    width: "fit-content"
+                    width: "fit-content",
                   })}
-                  onMouseEnter={() => setHovered(link.label)}
-                  onMouseLeave={() => setHovered(null)}
                 >
                   {link.label}
                 </NavLink>
@@ -236,7 +212,7 @@ export default function Navbar() {
             </div>
 
             <a
-              href="https://wa.me/966500000000"
+              href="https://wa.me/966551810976"
               target="_blank"
               rel="noopener noreferrer"
               style={{
@@ -244,7 +220,7 @@ export default function Navbar() {
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 8,
-                background: BRAND.gold,
+                background: BRAND.teal,
                 color: BRAND.white,
                 padding: "12px 24px",
                 borderRadius: 24,
@@ -253,7 +229,7 @@ export default function Navbar() {
                 textDecoration: "none",
                 fontWeight: 700,
                 width: "100%",
-                boxSizing: "border-box"
+                boxSizing: "border-box",
               }}
             >
               <FaWhatsapp size={18} />

@@ -1,10 +1,9 @@
 import { MdVerified, MdGroups, MdStars, MdSupportAgent } from "react-icons/md";
-import CTASection from "../components/CTASection";
 import { BRAND } from "../constants/brand";
 
 const STATS = [
   { Icon: MdGroups, value: "+30", label: "عميل سعيد" },
-  { Icon: MdStars, value: "4.4 ", label: "متوسط التقييم" },
+  { Icon: MdStars, value: "5 ", label: "متوسط التقييم" },
   { Icon: MdVerified, value: "+20", label: "وجهة سياحية" },
   { Icon: MdSupportAgent, value: "24/7", label: "دعم فني" },
 ];
@@ -19,7 +18,7 @@ export default function About() {
             من نحن
           </h1>
           <p style={{ color: "rgba(255,255,255,0.7)", fontFamily: "'Tajawal', sans-serif", fontSize: 17, lineHeight: 1.9 }}>
-            سفرة وكالة سفر سعودية مرخصة من وزارة التجاره برقم <span style={{ color: BRAND.gold, fontWeight: 700 }}>0</span>، نقدم تجارب سياحية استثنائية تجمع بين الفخامة والجودة والأسعار التنافسية.
+             سفره وكالة سفر سعودية مرخصة من وزارة التجاره برقم <span style={{ color: BRAND.gold, fontWeight: 700 }}>0</span>، نقدم تجارب سياحية استثنائية تجمع بين الفخامة والجودة والأسعار التنافسية.
           </p>
         </div>
       </div>
@@ -52,14 +51,12 @@ export default function About() {
           قصتنا
         </h2>
         <p style={{ color: BRAND.muted, fontFamily: "'Tajawal', sans-serif", fontSize: 16, lineHeight: 2, marginBottom: 16 }}>
-          انطلقت سفرة من رؤية بسيطة: أن يحصل كل مسافر سعودي على تجربة سفر مصممة خصيصاً له، بعيداً عن الباقات المجمّعة التي لا تناسب الجميع.
+          انطلقت  سفره من رؤية بسيطة: أن يحصل كل مسافر على تجربة سفر مصممة خصيصاً له، بعيداً عن الباقات المجمّعة التي لا تناسب الجميع.
         </p>
         <p style={{ color: BRAND.muted, fontFamily: "'Tajawal', sans-serif", fontSize: 16, lineHeight: 2 }}>
           نؤمن بأن كل رحلة هي ذكرى تدوم للأبد، لذا نضع قلبنا في كل تفصيلة — من اختيار الفندق إلى تنظيم الجداول والنقل والتأشيرات.
         </p>
       </div>
-
-      <CTASection />
     </div>
   );
 }

@@ -1,21 +1,18 @@
 import { FaWhatsapp } from "react-icons/fa";
 import Logo from "./Logo";
 import { BRAND } from "../constants/brand";
+import mciLogo from "../assets/Mci.png";
+import sbcLogo from "../assets/sbc.png";
+
+const LICENSE_NUMBER = "0000000000"; // عدّل رقم الترخيص هنا
 
 const FOOTER_LINKS = {
-  destinations: ["إندونيسيا", "تايلاند", "كيب تاون", "تركيا", "المالديف"],
-  quick: ["التأشيرات", "خدماتنا", "اتصل بنا"],
-};
-
-const PATH_MAP = {
-  "خدماتنا": "/about",
-  "التأشيرات": "/visa-offers", 
-  "اتصل بنا": "/contact",
-  "إندونيسيا": "/destinations",
-  "تايلاند": "/destinations",
-  "كيب تاون": "/destinations",
-  "تركيا": "/destinations",
-  "المالديف": "/destinations",
+  destinations: [
+    { label: "الوجهات السياحية", path: "/destinations" }
+  ],
+  about: [
+    { label: "من نحن", path: "/about" }
+  ],
 };
 
 function FooterColumn({ title, links }) {
@@ -32,29 +29,60 @@ function FooterColumn({ title, links }) {
       >
         {title}
       </h4>
-      {links.map((link) => {
-        const currentHref = PATH_MAP[link] || "/";
+      {links.map((link) => (
+        <a
+          key={link.label}
+          href={link.path}
+          style={{
+            display: "block",
+            color: "rgba(255,255,255,0.5)",
+            fontFamily: "'Tajawal', sans-serif",
+            fontSize: 14,
+            marginBottom: 8,
+            textDecoration: "none",
+            transition: "color 0.2s",
+          }}
+          onMouseEnter={(e) => (e.target.style.color = BRAND.gold)}
+          onMouseLeave={(e) => (e.target.style.color = "rgba(255,255,255,0.5)")}
+        >
+          {link.label}
+        </a>
+      ))}
+    </div>
+  );
+}
 
-        return (
-          <a
-            key={link}
-            href={currentHref}
-            style={{
-              display: "block",
-              color: "rgba(255,255,255,0.5)",
-              fontFamily: "'Tajawal', sans-serif",
-              fontSize: 14,
-              marginBottom: 8,
-              textDecoration: "none",
-              transition: "color 0.2s",
-            }}
-            onMouseEnter={(e) => (e.target.style.color = BRAND.gold)}
-            onMouseLeave={(e) => (e.target.style.color = "rgba(255,255,255,0.5)")}
-          >
-            {link}
-          </a>
-        );
-      })}
+// شارة ترخيص: شعار + خط فاصل + نص داخل بطاقة صغيرة
+function TrustBadge({ logo, alt, logoHeight, text }) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+        background: "rgba(255,255,255,0.04)",
+        border: "1px solid rgba(255,255,255,0.08)",
+        borderRadius: 10,
+        padding: "10px 16px",
+      }}
+    >
+      <img
+        src={logo}
+        alt={alt}
+        style={{ height: logoHeight, width: "auto" }}
+      />
+      <p
+        style={{
+          color: "rgba(255,255,255,0.55)",
+          fontFamily: "'Tajawal', sans-serif",
+          fontSize: 13,
+          margin: 0,
+          borderRight: "1px solid rgba(255,255,255,0.12)",
+          paddingRight: 12,
+        }}
+      >
+        {text}
+      </p>
     </div>
   );
 }
@@ -63,7 +91,7 @@ export default function Footer() {
   return (
     <footer
       style={{
-        background: "#111120",
+        background: BRAND.dark,
         padding: "48px 2rem 24px",
         direction: "rtl",
       }}
@@ -74,7 +102,7 @@ export default function Footer() {
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
             gap: 40,
-            marginBottom: 40,
+            marginBottom: 32,
           }}
         >
           <div>
@@ -86,38 +114,21 @@ export default function Footer() {
                 marginBottom: 14,
               }}
             >
-              <Logo size={34} />
-              <span
-                style={{
-                  fontFamily: "'Playfair Display', serif",
-                  color: BRAND.white,
-                  fontSize: 18,
-                  fontWeight: 700,
-                  letterSpacing: 2,
-                }}
-              >
-                SAFARAH
-              </span>
+              <Logo size={100} />
             </div>
-            <p
-              style={{
-                color: "rgba(255,255,255,0.45)",
-                fontFamily: "'Tajawal', sans-serif",
-                fontSize: 13,
-                lineHeight: 1.8,
-                margin: 0,
-              }}
-            >
-              وكالة سفر سعودية مرخصة
-              <br />
-              ترخيص رقم 
-            </p>
           </div>
 
-          <FooterColumn title="الوجهات" links={FOOTER_LINKS.destinations} />
-          <FooterColumn title="روابط سريعة" links={FOOTER_LINKS.quick} />
+          <FooterColumn title="قد يهمك" links={FOOTER_LINKS.destinations} />
+          <FooterColumn title="روابط سريعة" links={FOOTER_LINKS.about} />
 
-          <div>
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              width: "fit-content",
+            }}
+          >
             <h4
               style={{
                 color: BRAND.white,
@@ -130,14 +141,14 @@ export default function Footer() {
               تواصل معنا
             </h4>
             <a
-              href="https://wa.me/966500000000"
+              href="https://wa.me/966551810976"
               target="_blank"
               rel="noopener noreferrer"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 8,
-                background: "#25D366",
+                background: BRAND.teal,
                 color: BRAND.white,
                 padding: "10px 20px",
                 borderRadius: 24,
@@ -150,51 +161,44 @@ export default function Footer() {
               <FaWhatsapp size={16} />
               واتساب
             </a>
-            <p
-              style={{
-                color: "rgba(255,255,255,0.45)",
-                fontFamily: "'Tajawal', sans-serif",
-                fontSize: 13,
-                margin: "12px 0 0",
-              }}
-            >
-              موثّق في منصة الأعمال السعودية
-            </p>
           </div>
         </div>
 
+        {/* الشارات: على اليمين (بداية السطر في RTL) وبدون خطوط */}
         <div
           style={{
-            borderTop: "1px solid rgba(255,255,255,0.08)",
-            paddingTop: 20,
             display: "flex",
-            justifyContent: "space-between",
+            justifyContent: "flex-start",
             alignItems: "center",
             flexWrap: "wrap",
-            gap: 8,
+            gap: 16,
+            marginBottom: 24,
           }}
         >
-          <p
-            style={{
-              color: "rgba(255,255,255,0.3)",
-              fontFamily: "'Tajawal', sans-serif",
-              fontSize: 13,
-              margin: 0,
-            }}
-          >
-            © 2026 سفرة · جميع الحقوق محفوظة
-          </p>
-          <p
-            style={{
-              color: "rgba(255,255,255,0.2)",
-              fontFamily: "'Tajawal', sans-serif",
-              fontSize: 12,
-              margin: 0,
-            }}
-          >
-            مدعوم بمنصة سلة
-          </p>
+          <TrustBadge
+            logo={mciLogo}
+            alt="وزارة التجارة"
+            logoHeight={36}
+            text={`سجل رقم: ${LICENSE_NUMBER}`}
+          />
+          <TrustBadge
+            logo={sbcLogo}
+            alt="المركز السعودي للأعمال"
+            logoHeight={34}
+            text="المركز السعودي للأعمال"
+          />
         </div>
+
+        <p
+          style={{
+            color: "rgba(255,255,255,0.3)",
+            fontFamily: "'Tajawal', sans-serif",
+            fontSize: 13,
+            margin: 0,
+          }}
+        >
+          © 2026 سفره · جميع الحقوق محفوظة
+        </p>
       </div>
     </footer>
   );

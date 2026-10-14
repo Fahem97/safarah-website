@@ -3,9 +3,9 @@ import { FaWhatsapp } from "react-icons/fa";
 import { BRAND } from "../constants/brand";
 
 const STATS = [
-  { value: "+ 30", label: "عميل سعيد" },
+  { value: "+ 5", label: "تقييم خدمتنا" },
   { value: "+ 20", label: "وجهة سياحية" },
-  { value: "5 ★", label: "تقييم خدمتنا" },
+  { value: "+ 30", label: "عميل سعيد" },
 ];
 
 export default function HeroSection() {
@@ -20,6 +20,7 @@ export default function HeroSection() {
         justifyContent: "center",
         overflow: "hidden",
         direction: "rtl",
+        paddingTop: "92px",
       }}
     >
       <div
@@ -88,26 +89,26 @@ export default function HeroSection() {
             style={{
               fontFamily: "'Tajawal', sans-serif",
               color: BRAND.white,
-              fontSize: "clamp(2.6rem, 6vw, 4.2rem)",
+              fontSize: "clamp(2rem, 5vw, 3.6rem)",
               fontWeight: 800,
               lineHeight: 1.2,
               margin: "0 0 4px",
             }}
           >
-            اكتشف العالم
+            اكتشف العالم 
           </h1>
           
           <h1
             style={{
               fontFamily: "'Tajawal', sans-serif",
-              color: BRAND.gold,
-              fontSize: "clamp(2.2rem, 4vw, 4.2rem)",
+              color: BRAND.teal,
+              fontSize: "clamp(2.2rem, 3vw, 4.2rem)",
               fontWeight: 800,
               lineHeight: 1.2,
               margin: "0 0 24px",
             }}
           >
-            مع سَفَرَة
+            مع سفره 
           </h1>
 
           <p
@@ -121,7 +122,7 @@ export default function HeroSection() {
             }}
           >
             رحلات مصممة خصيصاً لك، بأعلى معايير الجودة والفخامة. من الحجز حتى
-            العودة — سفرة معك في كل خطوة.
+            العودة —  سفره معك في كل خطوة.
           </p>
 
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", justifyContent: "center" }}>
@@ -159,8 +160,8 @@ export default function HeroSection() {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 8,
-                border: `1.5px solid ${BRAND.gold}`,
-                color: BRAND.gold,
+                border: `1.5px solid ${BRAND.teal}`,
+                color: BRAND.white,
                 padding: "14px 32px",
                 borderRadius: 32,
                 fontFamily: "'Tajawal', sans-serif",
@@ -171,7 +172,7 @@ export default function HeroSection() {
                 background: "transparent",
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = `${BRAND.gold}15`;
+                e.currentTarget.style.background = `${BRAND.teal}15`;
                 e.currentTarget.style.transform = "translateY(-2px)";
               }}
               onMouseLeave={(e) => {
@@ -193,6 +194,8 @@ export default function HeroSection() {
                     fontFamily: "'Tajawal', sans-serif",
                     fontSize: "1.8rem",
                     fontWeight: 800,
+                    direction: "ltr",
+                    unicodeBidi: "isolate",
                   }}
                 >
                   {value}

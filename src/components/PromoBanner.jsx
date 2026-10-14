@@ -1,173 +1,198 @@
 import { useState, useEffect } from "react";
-import { FaPercent, FaPlane, FaChevronRight, FaChevronLeft, FaWhatsapp } from "react-icons/fa";
+import { FaWhatsapp } from "react-icons/fa";
 import { BRAND } from "../constants/brand";
+import { db } from "../firebase/config";
+import { collection, getDocs } from "firebase/firestore";
 
-const OFFERS = [
-  {
-    id: 1,
-    badge: "عرض خاص",
-    title: "خصم 20% على استخراج التأشيرات السياحية البريطانية",
-    subtitle: "يسري العرض لفترة محدودة، تواصل معنا الآن ودع كافة الإجراءات والطلبات علينا.",
-    icon: <FaPercent />,
-    whatsappMessage: "مرحباً سفارة، أريد الاستفسار عن عرض خصم 20% على التأشيرة البريطانية"
-  },
-  {
-    id: 2,
-    badge: "باقات صيف 2026",
-    title: "رحلة كوالالمبور ولنكاوي الفاخرة شاملة الطيران والفنادق",
-    subtitle: "استمتع بـ 8 أيام من الخيال والرفاهية بأسعار تبدأ من 3900 ريال فقط.",
-    icon: <FaPlane />,
-    whatsappMessage: "مرحباً سفارة، أريد الاستفسار عن باقة رحلة كوالالمبور ولنكاوي الفاخرة"
-  }
-];
+// 👇 غيّر الرقم هنا (بصيغة دولية بدون + أو صفر البداية، مثال: 9665XXXXXXXX)
+const WHATSAPP_NUMBER = "9665XXXXXXXX";
 
 export default function PromoBanner() {
+  const [ads, setAds] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   useEffect(() => {
+    const fetchAds = async () => {
+      const querySnapshot = await getDocs(collection(db, "ads"));
+      setAds(querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })));
+    };
+    fetchAds();
+  }, []);
+
+  // إضافة خاصية التغيير التلقائي كل 5 ثواني
+  useEffect(() => {
+    if (ads.length <= 1) return; // لا يعمل التايمر إذا كان هناك إعلان واحد أو لا يوجد
+
     const timer = setInterval(() => {
-      handleNext();
+      setCurrentIndex((prev) => (prev === ads.length - 1 ? 0 : prev + 1));
     }, 5000);
-    return () => clearInterval(timer);
-  }, [currentIndex]);
 
-  const handleNext = () => {
-    setCurrentIndex((prev) => (prev === OFFERS.length - 1 ? 0 : prev + 1));
-  };
+    return () => clearInterval(timer); // تنظيف التايمر عند إغلاق المكون
+  }, [ads.length]);
 
-  const handlePrev = () => {
-    setCurrentIndex((prev) => (prev === 0 ? OFFERS.length - 1 : prev - 1));
-  };
+  if (ads.length === 0) return null;
+  const currentOffer = ads[currentIndex];
 
-  const currentOffer = OFFERS[currentIndex];
+  const whatsappLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    `مرحباً، أرغب بالاستفسار عن العرض: ${currentOffer.title}`
+  )}`;
 
   return (
-    <div 
-      style={{ 
-        width: "100%", 
-        background: BRAND.offWhite, 
-        padding: "40px 0 20px", 
-        direction: "rtl" 
+    <div
+      style={{
+        width: "100%",
+        background: BRAND.offWhite,
+        padding: "40px 0 20px",
+        direction: "rtl",
       }}
     >
-      <div 
-        style={{ 
-          maxWidth: 1200, 
-          margin: "0 auto", 
-          padding: "0 2rem",
-          position: "relative"
-        }}
-      >
-        <div 
-          style={{ 
-            background: `linear-gradient(135deg, ${BRAND.dark} 0%, #1c2e35 100%)`,
-            borderRadius: 16,
-            padding: "32px 40px",
-            boxShadow: "0 10px 30px rgba(0, 0, 0, 0.15)",
-            borderRight: `5px solid ${BRAND.gold}`,
+      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 2rem" }}>
+        <div
+          style={{
+            position: "relative",
+            overflow: "hidden",
+            background: `linear-gradient(120deg, ${BRAND.dark} 0%, ${BRAND.charcoal} 55%, ${BRAND.dark} 100%)`,
+            borderRadius: 20,
+            padding: "36px 44px",
+            boxShadow: "0 15px 40px rgba(0,0,0,0.25)",
+            border: `1px solid rgba(245, 169, 74, 0.18)`,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             flexWrap: "wrap",
-            gap: 24,
-            position: "relative",
-            overflow: "hidden"
+            gap: 28,
           }}
         >
-          <div style={{ position: "absolute", top: "-20px", left: "-20px", width: 150, height: 150, borderRadius: "50%", background: `rgba(212, 175, 55, 0.02)`, pointerEvents: "none" }} />
+          {/* لمسة ذهبية/برتقالية زخرفية في الخلفية */}
+          <div
+            style={{
+              position: "absolute",
+              top: -70,
+              left: -70,
+              width: 220,
+              height: 220,
+              borderRadius: "50%",
+              background: `radial-gradient(circle, rgba(245,169,74,0.18) 0%, transparent 70%)`,
+              pointerEvents: "none",
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              bottom: -90,
+              right: -60,
+              width: 240,
+              height: 240,
+              borderRadius: "50%",
+              background: `radial-gradient(circle, rgba(217,134,43,0.12) 0%, transparent 70%)`,
+              pointerEvents: "none",
+            }}
+          />
 
-          <div style={{ flex: "1 1 500px", display: "flex", gap: 20, alignItems: "flex-start" }}>
-            <div 
-              style={{ 
-                background: "rgba(212, 175, 55, 0.1)", 
-                color: BRAND.gold, 
-                padding: "14px", 
-                borderRadius: 12, 
-                display: "flex", 
-                alignItems: "center", 
-                justifyContent: "center",
-                fontSize: 20,
-                marginTop: 4
+          <div style={{ display: "flex", alignItems: "center", gap: 20, zIndex: 1 }}>
+            <div
+              style={{
+                background: `linear-gradient(135deg, ${BRAND.teal}, ${BRAND.tealDark})`,
+                color: BRAND.white,
+                padding: "8px 18px",
+                borderRadius: 10,
+                fontSize: 24,
+                fontWeight: "bold",
+                boxShadow: `0 6px 18px rgba(217, 134, 43, 0.35)`,
               }}
             >
-              {currentOffer.icon}
-            </div>
-
-            <div>
-              <span 
-                style={{ 
-                  background: BRAND.gold, 
-                  color: BRAND.white, 
-                  fontSize: 11, 
-                  fontWeight: 700, 
-                  padding: "3px 10px", 
-                  borderRadius: 20, 
-                  fontFamily: "'Tajawal', sans-serif",
-                  display: "inline-block",
-                  marginBottom: 10
-                }}
-              >
-                {currentOffer.badge}
-              </span>
-              <h3 
-                style={{ 
-                  color: BRAND.white, 
-                  fontSize: 20, 
-                  margin: "0 0 8px 0", 
-                  fontFamily: "'Tajawal', sans-serif", 
-                  fontWeight: 700,
-                  lineHeight: "1.5"
-                }}
-              >
-                {currentOffer.title}
-              </h3>
-              <p 
-                style={{ 
-                  color: "#9ca3af", 
-                  fontSize: 14, 
-                  margin: 0, 
-                  fontFamily: "'Tajawal', sans-serif",
-                  lineHeight: "1.6"
-                }}
-              >
-                {currentOffer.subtitle}
-              </p>
+              {currentOffer.discount}
             </div>
           </div>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={handleNext} style={{ background: "rgba(255,255,255,0.05)", border: "none", color: BRAND.white, width: 32, height: 32, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", transition: "0.2s" }} onMouseEnter={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.1)"} onMouseLeave={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.05)"}><FaChevronRight size={12} /></button>
-              <button onClick={handlePrev} style={{ background: "rgba(255,255,255,0.05)", border: "none", color: BRAND.white, width: 32, height: 32, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", transition: "0.2s" }} onMouseEnter={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.1)"} onMouseLeave={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.05)"}><FaChevronLeft size={12} /></button>
-            </div>
+          <div style={{ flex: "1 1 400px", zIndex: 1 }}>
+            <h3
+              style={{
+                color: BRAND.white,
+                fontSize: 24,
+                margin: "0 0 8px 0",
+                fontWeight: 700,
+              }}
+            >
+              {currentOffer.title}
+            </h3>
+            <p
+              style={{
+                color: "#B5B5B5",
+                fontSize: 16,
+                margin: 0,
+                lineHeight: 1.6,
+              }}
+            >
+              {currentOffer.desc}
+            </p>
+          </div>
 
-            <a 
-              href={`https://wa.me/966500000000?text=${encodeURIComponent(currentOffer.whatsappMessage)}`}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 14,
+              zIndex: 1,
+            }}
+          >
+            <a
+              href={whatsappLink}
               target="_blank"
               rel="noopener noreferrer"
-              style={{ 
-                background: BRAND.teal, 
-                color: BRAND.white, 
-                padding: "12px 28px", 
-                borderRadius: 24, 
-                fontFamily: "'Tajawal', sans-serif", 
-                fontSize: 14, 
-                fontWeight: 700, 
+              style={{
+                background: `linear-gradient(135deg, ${BRAND.teal}, ${BRAND.tealDark})`,
+                color: BRAND.white,
+                padding: "13px 26px",
+                borderRadius: 26,
                 textDecoration: "none",
+                fontWeight: "bold",
                 display: "flex",
                 alignItems: "center",
-                gap: 8,
-                boxShadow: "0 4px 12px rgba(26, 175, 190, 0.2)",
-                transition: "all 0.2s ease"
+                gap: 10,
+                fontSize: 16,
+                boxShadow: `0 6px 18px rgba(217, 134, 43, 0.4)`,
+                transition: "transform 0.15s ease, box-shadow 0.15s ease",
               }}
-              onMouseEnter={(e) => e.currentTarget.style.transform = "translateY(-2px)"}
-              onMouseLeave={(e) => e.currentTarget.style.transform = "translateY(0)"}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = "scale(1.04)";
+                e.currentTarget.style.boxShadow = `0 8px 22px rgba(217, 134, 43, 0.55)`;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = "scale(1)";
+                e.currentTarget.style.boxShadow = `0 6px 18px rgba(217, 134, 43, 0.4)`;
+              }}
             >
-              <FaWhatsapp size={16} />
-              استفد من العرض الآن
+              <FaWhatsapp size={20} />
+              تواصل عبر واتساب
             </a>
-          </div>
 
+            {/* مؤشرات الإعلانات */}
+            {ads.length > 1 && (
+              <div style={{ display: "flex", gap: 8 }}>
+                {ads.map((_, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setCurrentIndex(i)}
+                    aria-label={`إعلان ${i + 1}`}
+                    style={{
+                      width: i === currentIndex ? 22 : 8,
+                      height: 8,
+                      borderRadius: 4,
+                      border: "none",
+                      cursor: "pointer",
+                      background:
+                        i === currentIndex
+                          ? BRAND.teal
+                          : "rgba(255,255,255,0.25)",
+                      transition: "all 0.25s ease",
+                    }}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

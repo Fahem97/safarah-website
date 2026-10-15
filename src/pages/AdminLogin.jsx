@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { signInWithEmailAndPassword, onAuthStateChanged } from "firebase/auth";
 import { auth } from "../firebase/config";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { BRAND } from "../constants/brand";
 import Logo from "../components/Logo";
 
@@ -11,6 +11,7 @@ export default function AdminLogin() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [focused, setFocused] = useState(null);
+  const [backHover, setBackHover] = useState(false);
   const navigate = useNavigate();
 
   // إذا كان مسجلاً مسبقاً حوله مباشرة
@@ -118,6 +119,25 @@ export default function AdminLogin() {
             {loading ? "جاري التحقق..." : "دخول"}
           </button>
         </form>
+
+        {/* رابط العودة للموقع الرئيسي */}
+        <div style={{ textAlign: "center", marginTop: 22 }}>
+          <Link
+            to="/"
+            onMouseEnter={() => setBackHover(true)}
+            onMouseLeave={() => setBackHover(false)}
+            style={{
+              color: backHover ? BRAND.teal : BRAND.muted,
+              fontSize: 14,
+              fontWeight: 600,
+              textDecoration: backHover ? "underline" : "none",
+              fontFamily: "'Tajawal', sans-serif",
+              transition: "color 0.2s",
+            }}
+          >
+            العودة للموقع الرئيسي ←
+          </Link>
+        </div>
       </div>
     </div>
   );

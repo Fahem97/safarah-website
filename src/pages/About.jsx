@@ -18,7 +18,7 @@ export default function About() {
             من نحن
           </h1>
           <p style={{ color: "rgba(255,255,255,0.7)", fontFamily: "'Tajawal', sans-serif", fontSize: 17, lineHeight: 1.9 }}>
-             سفره وكالة سفر سعودية مرخصة من وزارة التجاره برقم <span style={{ color: BRAND.gold, fontWeight: 700 }}>0</span>، نقدم تجارب سياحية استثنائية تجمع بين الفخامة والجودة والأسعار التنافسية.
+           سفره وكالة سفر سعودية مرخصة من  <span style={{ color: BRAND.gold, fontWeight: 700 }}>وزارة السياحه </span>نقدم تجارب سياحية استثنائية تجمع بين الفخامة والجودة والأسعار التنافسيه     
           </p>
         </div>
       </div>
@@ -50,10 +50,10 @@ export default function About() {
         <h2 style={{ fontFamily: "'Playfair Display', serif", color: BRAND.dark, fontSize: "clamp(1.6rem, 3vw, 2.2rem)", margin: "0 0 20px" }}>
           قصتنا
         </h2>
-        <p style={{ color: BRAND.muted, fontFamily: "'Tajawal', sans-serif", fontSize: 16, lineHeight: 2, marginBottom: 16 }}>
+        <p style={{ color: BRAND.dark, fontFamily: "'Tajawal', sans-serif", fontSize: 16, lineHeight: 2, marginBottom: 16 }}>
           انطلقت  سفره من رؤية بسيطة: أن يحصل كل مسافر على تجربة سفر مصممة خصيصاً له، بعيداً عن الباقات المجمّعة التي لا تناسب الجميع.
         </p>
-        <p style={{ color: BRAND.muted, fontFamily: "'Tajawal', sans-serif", fontSize: 16, lineHeight: 2 }}>
+        <p style={{ color: BRAND.dark, fontFamily: "'Tajawal', sans-serif", fontSize: 16, lineHeight: 2 }}>
           نؤمن بأن كل رحلة هي ذكرى تدوم للأبد، لذا نضع قلبنا في كل تفصيلة — من اختيار الفندق إلى تنظيم الجداول والنقل والتأشيرات.
         </p>
       </div>

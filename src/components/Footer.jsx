@@ -3,6 +3,7 @@ import Logo from "./Logo";
 import { BRAND } from "../constants/brand";
 import mciLogo from "../assets/Mci.png";
 import sbcLogo from "../assets/sbc.png";
+import { useState, useEffect } from "react";
 
 const LICENSE_NUMBER = "0000000000"; // عدّل رقم الترخيص هنا
 
@@ -64,6 +65,8 @@ function TrustBadge({ logo, alt, logoHeight, text }) {
         border: "1px solid rgba(255,255,255,0.08)",
         borderRadius: 10,
         padding: "10px 16px",
+        width: "100%",
+        maxWidth: "320px",
       }}
     >
       <img
@@ -88,11 +91,22 @@ function TrustBadge({ logo, alt, logoHeight, text }) {
 }
 
 export default function Footer() {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   return (
     <footer
       style={{
         background: BRAND.dark,
-        padding: "48px 2rem 24px",
+        padding: isMobile ? "36px 1.5rem calc(40px + env(safe-area-inset-bottom))" : "48px 2rem 24px",
         direction: "rtl",
       }}
     >
@@ -100,12 +114,14 @@ export default function Footer() {
         <div
           style={{
             display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-            gap: 40,
+            gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fit, minmax(200px, 1fr))",
+            gap: isMobile ? "24px" : "40px",
             marginBottom: 32,
+            textAlign: isMobile ? "center" : "right",
+            justifyItems: isMobile ? "center" : "stretch",
           }}
         >
-          <div>
+          <div style={{ display: "flex", justifyContent: isMobile ? "center" : "flex-start" }}>
             <div
               style={{
                 display: "flex",
@@ -125,8 +141,8 @@ export default function Footer() {
             style={{
               display: "flex",
               flexDirection: "column",
-              alignItems: "center",
-              width: "fit-content",
+              alignItems: isMobile ? "center" : "flex-start",
+              width: "100%",
             }}
           >
             <h4
@@ -147,6 +163,7 @@ export default function Footer() {
               style={{
                 display: "inline-flex",
                 alignItems: "center",
+                justifyContent: "center",
                 gap: 8,
                 background: BRAND.teal,
                 color: BRAND.white,
@@ -156,6 +173,8 @@ export default function Footer() {
                 fontSize: 14,
                 fontWeight: 700,
                 textDecoration: "none",
+                width: isMobile ? "100%" : "fit-content",
+                maxWidth: isMobile ? "280px" : "none",
               }}
             >
               <FaWhatsapp size={16} />
@@ -164,12 +183,13 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* الشارات: على اليمين (بداية السطر في RTL) وبدون خطوط */}
+        {/* الشارات */}
         <div
           style={{
             display: "flex",
-            justifyContent: "flex-start",
+            justifyContent: isMobile ? "center" : "flex-start",
             alignItems: "center",
+            flexDirection: isMobile ? "column" : "row",
             flexWrap: "wrap",
             gap: 16,
             marginBottom: 24,
@@ -195,6 +215,7 @@ export default function Footer() {
             fontFamily: "'Tajawal', sans-serif",
             fontSize: 13,
             margin: 0,
+            textAlign: isMobile ? "center" : "right",
           }}
         >
           © 2026 سفره · جميع الحقوق محفوظة

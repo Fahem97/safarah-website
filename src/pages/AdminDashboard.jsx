@@ -1,7 +1,13 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { db } from "../firebase/config";
+import { useNavigate } from "react-router-dom";
+import { signOut } from "firebase/auth";
+import { db, auth } from "../firebase/config";
 import { collection, addDoc, getDocs, deleteDoc, updateDoc, doc } from "firebase/firestore";
-import { MdEdit, MdDelete, MdAdd, MdClose, MdCheck, MdMail, MdPhone, MdPlace } from "react-icons/md";
+import { MdEdit, MdDelete, MdAdd, MdClose, MdCheck, MdMail, MdPhone, MdPlace, MdLogout } from "react-icons/md";
+
+// المسار الذي يرجع له المستخدم بعد تسجيل الخروج ("/" = الصفحة الرئيسية).
+// لو تبغاه يرجع لصفحة الدخول بدلها، غيّره إلى "/admin/login".
+const AFTER_LOGOUT_PATH = "/";
 
 const FIELDS = {
   destinations: [
@@ -272,10 +278,13 @@ function MessageCard({ msg, onDelete }) {
 }
 
 export default function AdminDashboard() {
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("destinations");
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutHover, setLogoutHover] = useState(false);
   const [message, setMessage] = useState({ text: "", type: "" });
   const [editItem, setEditItem] = useState(null);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -304,6 +313,17 @@ export default function AdminDashboard() {
     setShowAddForm(false);
     setMessage({ text: "", type: "" });
   }, [activeTab, fetchItems]);
+
+  async function handleLogout() {
+    setLoggingOut(true);
+    try {
+      await signOut(auth);
+      navigate(AFTER_LOGOUT_PATH, { replace: true });
+    } catch (err) {
+      showMsg("خطأ في تسجيل الخروج: " + err.message, "error");
+      setLoggingOut(false);
+    }
+  }
 
   async function handleAdd(data) {
     setLoading(true);
@@ -381,6 +401,23 @@ export default function AdminDashboard() {
             {label}
           </button>
         ))}
+
+        {/* يدفع زر الخروج لأسفل الشريط الجانبي */}
+        <div style={{ flex: 1 }} />
+        <button
+          onClick={handleLogout}
+          disabled={loggingOut}
+          onMouseEnter={() => setLogoutHover(true)}
+          onMouseLeave={() => setLogoutHover(false)}
+          style={{
+            ...styles.logoutBtn,
+            ...(logoutHover && !loggingOut ? styles.logoutBtnHover : {}),
+            opacity: loggingOut ? 0.6 : 1,
+            cursor: loggingOut ? "not-allowed" : "pointer",
+          }}
+        >
+          <MdLogout size={18} /> {loggingOut ? "جاري الخروج..." : "تسجيل الخروج"}
+        </button>
       </div>
 
       <div style={styles.mainContent}>
@@ -467,6 +504,8 @@ const styles = {
   sidebar: { width: "260px", backgroundColor: "#1A1A1A", padding: "25px", display: "flex", flexDirection: "column", gap: "10px", color: "#fff", flexShrink: 0 },
   logo: { fontSize: "20px", textAlign: "center", marginBottom: "24px", borderBottom: "1px solid #334155", paddingBottom: "15px", color: "#fff" },
   tabBtn: { padding: "13px 16px", border: "none", color: "#fff", borderRadius: "8px", textAlign: "right", fontSize: "14px", cursor: "pointer", transition: "0.2s" },
+  logoutBtn: { display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "13px 16px", border: "1px solid #ef4444", background: "transparent", color: "#fca5a5", borderRadius: "8px", fontSize: "14px", cursor: "pointer", transition: "0.2s" },
+  logoutBtnHover: { background: "#ef4444", color: "#fff", borderColor: "#ef4444" },
   mainContent: { flex: 1, padding: "32px" },
   card: { backgroundColor: "#fff", padding: "24px", borderRadius: "12px", boxShadow: "0 2px 8px rgba(0,0,0,0.06)" },
   cardTitle: { margin: "0 0 16px", color: "#1e293b", fontSize: 17 },

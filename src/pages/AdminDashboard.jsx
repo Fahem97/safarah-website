@@ -115,6 +115,9 @@ function ItemForm({ type, initialData, onSubmit, onCancel, loading }) {
   );
 }
 
+// يضيف "ريال" فقط إن لم تكن موجودة في السعر المخزَّن
+const withCurrency = (p) => (String(p).includes("ريال") ? String(p) : `${p} ريال`);
+
 function ItemCard({ item, type, onEdit, onDelete }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -122,7 +125,7 @@ function ItemCard({ item, type, onEdit, onDelete }) {
   const title = item.title || item.country || item.name || "بدون عنوان";
   const subtitle =
     type === "destinations"
-      ? [item.location, item.duration, item.price ? `${item.price} ريال` : ""].filter(Boolean).join(" · ")
+      ? [item.location, item.duration, item.price ? withCurrency(item.price) : ""].filter(Boolean).join(" · ")
       : type === "visas"
       ? item.price
         ? `${item.price} ريال`

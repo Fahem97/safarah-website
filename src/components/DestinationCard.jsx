@@ -2,6 +2,9 @@ import { useState } from "react";
 import { MdOutlineLocationOn, MdStar, MdClose, MdCheckCircle } from "react-icons/md";
 import { BRAND } from "../constants/brand";
 
+// يضيف "ريال" فقط إن لم تكن موجودة في السعر المخزَّن
+const withCurrency = (p) => (String(p).includes("ريال") ? String(p) : `${p} ريال`);
+
 export default function DestinationCard({ destination }) {
   const [isDetailsHovered, setIsDetailsHovered] = useState(false);
   const [isBookHovered, setIsBookHovered] = useState(false);
@@ -75,7 +78,7 @@ export default function DestinationCard({ destination }) {
             <div>
               <span style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 11, color: BRAND.muted, display: "block" }}>تبدأ من</span>
               <span style={{ fontFamily: "'Tajawal', sans-serif", fontSize: 18, fontWeight: 800, color: BRAND.dark }}>
-                {destination.price}
+                {destination.price ? withCurrency(destination.price) : ""}
               </span>
             </div>
             <div style={{ textAlign: "left" }}>
@@ -178,7 +181,7 @@ export default function DestinationCard({ destination }) {
                 <div style={{ borderLeft: "1px solid #E5E7EB" }} />
                 <div>
                   <span style={{ fontSize: 11, color: BRAND.muted, display: "block", fontFamily: "'Tajawal', sans-serif" }}>السعر</span>
-                  <span style={{ fontSize: 14, fontWeight: 700, color: BRAND.teal, fontFamily: "'Tajawal', sans-serif" }}>{destination.price}</span>
+                  <span style={{ fontSize: 14, fontWeight: 700, color: BRAND.teal, fontFamily: "'Tajawal', sans-serif" }}>{destination.price ? withCurrency(destination.price) : ""}</span>
                 </div>
               </div>
 

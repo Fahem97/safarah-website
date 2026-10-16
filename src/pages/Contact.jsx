@@ -344,17 +344,15 @@ export default function Contact() {
                     style={{ ...baseInput("message"), resize: "none" }}
                   />
 
-                  {/* فخ للبوتات بطريقة آمنة لا تسبب سحب أفقي */}
-                  <div style={{ opacity: 0, position: "absolute", top: 0, left: 0, height: 0, width: 0, zIndex: -1, overflow: "hidden" }} aria-hidden="true">
-                    <label htmlFor="website-trap">Website</label>
+                  {/* فخ للبوتات: مخفي تماماً فلا يستطيع المتصفح تعبئته تلقائياً */}
+                  <div style={{ display: "none" }} aria-hidden="true">
                     <input
-                      id="website-trap"
                       type="text"
-                      name="website"
+                      name="hp_ref_9f3k"
                       value={trap}
                       onChange={(e) => setTrap(e.target.value)}
                       tabIndex={-1}
-                      autoComplete="off"
+                      autoComplete="nope"
                     />
                   </div>
 
